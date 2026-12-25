@@ -322,7 +322,7 @@ own crops.
 ## Team
 
 Oleh Kropyva (team lead), Dmytro Verheles, Ihor Paukov, Valerii Prykhodzhenko and Vlad Mitrofanov.
-Maksym Dvirnyi from the team Calm Angels helped at the event.
+A friend from the team Calm Angels helped at the event.
 
 The team worked on one MacBook, Dmytro's, because the arms were plugged into it. That is why every commit before
 December 2026 carries his name. This repository is a full copy of

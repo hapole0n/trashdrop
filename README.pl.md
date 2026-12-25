@@ -63,7 +63,7 @@ uv run trashdrop sim                        # pełne sortowanie dwoma ramionami 
 ## Zespół
 
 Oleh Kropyva (kierownik zespołu), Dmytro Verheles, Ihor Paukov, Valerii Prykhodzhenko i Vlad Mitrofanov.
-Na wydarzeniu pomagał też Maksym Dvirnyi z zespołu Calm Angels.
+Na wydarzeniu pomagał też kolega z zespołu Calm Angels.
 
 Zespół pracował na jednym komputerze, MacBooku Dmytra, bo do niego były podłączone ramiona. Dlatego wszystkie commity
 sprzed grudnia 2026 są podpisane jego nazwą. To repozytorium jest pełną kopią
