@@ -1,6 +1,6 @@
 # Spectacles teleoperation: state, facts, and what is next
 
-Written 2026-09-27 ~03:00 as a handoff between agents. Read `AGENTS.md`
+Working notes from 27 September 2026, about 3 a.m. Read [`DESIGN.md`](DESIGN.md)
 first; this file holds everything specific to driving the arms through Snap
 Spectacles. The user-facing how-to is `spectacles/README.md`; the control
 logic is documented in `trashdrop/spectacles.py`'s module docstring.
@@ -25,8 +25,7 @@ uv run python -m trashdrop.spectacles --mode joystick     # the other control sc
 uv run python -m trashdrop.spectacles --scale 0.5         # pinch mode, half the travel: fine work
 ```
 
-Run it from the user's own terminal: this agent's shell has no macOS camera
-permission (see "Machine facts"). Then press **Preview Lens** in Lens Studio
+Run it from a terminal that has the macOS camera permission (see "Machine facts"). Then press **Preview Lens** in Lens Studio
 5.15.4 with the project `spectacles/spectacles/` open: that is the only way
 to send the Lens to the glasses (see "Lens Studio facts").
 
@@ -45,9 +44,8 @@ to send the Lens to the glasses (see "Lens Studio facts").
 | `trashdrop/placement.py` `to_sheet()` | Arm frame -> sheet frame (inverse of `to_arm`) |
 | `out/spectacles/session-*.jsonl` | Every session's messages from the glasses, one JSON line each with the bridge's time `at` (gitignored) |
 
-The obsolete Lens Studio 5.24 project `spectables/spectables-integration/`, committed by
-Codex in `2371440`, was removed from the repository on 2026-09-27 at the user's request. Git
-history still has it.
+The obsolete Lens Studio 5.24 project `spectables/spectables-integration/` (commit `2371440`)
+was removed from the repository on 2026-09-27. Git history still has it.
 
 ## Control, as it stands
 
@@ -198,8 +196,7 @@ findings above were made; no replay tool is in the repo yet (worth adding).
   learned position would work -- not built. It warns it "cannot read the
   glasses' version (wants 5.64.396)"; the Lens is sent anyway.
 - MCP server `lens-studio`: `http://localhost:50049/mcp` (same port as 5.24,
-  new token; configured for Claude in `~/.claude.json` and for Codex in
-  `~/.codex/config.toml`). No save, push, screenshot or `ExecuteEditorCode`
+  new token). No save, push, screenshot or `ExecuteEditorCode`
   tools in 5.15.4. `SetLensStudioProperty` silently drops object values
   (vec3/rect/transform): set scalar sub-paths (`localTransform.position.z`,
   `worldSpaceRect.left`). Asset files can be written straight into `Assets/`
@@ -284,13 +281,12 @@ findings above were made; no replay tool is in the repo yet (worth adding).
   blobs; teammates with git-lfs may see "should have been pointers"
   warnings. Removing those two lines is the likely fix.
 
-## Machine facts (the user's Mac)
+## Machine facts (the Mac at the event)
 
 - The bridge and `trashdrop web` both open the arms' serial buses: **one
   program a bus**. A combined demo must run everything in one process.
-- This agent's shell has no camera permission and no screen-recording
-  permission (`screencapture` fails); `osascript` launched through `uv run
-  python` does have accessibility access.
+- macOS grants the camera and screen recording per application: start the
+  bridge from a terminal that has both.
 - A bridge started in the background here ignores SIGINT; stop it by PID
   with SIGTERM.
 - Glasses on USB: `adb devices` lists `Snap_matador`; the bridge sets up
@@ -301,11 +297,10 @@ findings above were made; no replay tool is in the repo yet (worth adding).
 - Alien Bazaar 2026, Warsaw, 25-27 September; ~20 teams; judged on
   creativity, proactive collaboration with other teams, effort during the
   event, and the final presentation. All hardware is issued at the venue.
-- The user writes Russian; every artefact in the repo is English.
-- The user may run several agents (Claude, Codex) in this folder at once:
-  run `git status` and `git log --oneline -5` before writing, and commit
-  early.
-- Observation not yet reconciled: `AGENTS.md` describes the arms facing each
+- The team speaks Russian; everything in the repository is English.
+- Several people work in one folder on one machine: run `git status` and
+  `git log --oneline -5` before writing, and commit early.
+- Observation not yet reconciled: `DESIGN.md` describes the arms facing each
   other 43 cm apart, but the venue rig's sheet placements (`rig.toml`) put
   the bases side by side, about 38 cm apart, both facing the sheet's +y, the
   sheet between and ahead of them.
@@ -680,4 +675,4 @@ to send the updated UI to Spectacles.
    arm as for the left.
 5. Cleanups (`spectables/` is already deleted): fix the Lens project's `.gitattributes`;
    add a session replay tool; reconcile the layout description in
-   `AGENTS.md` with `rig.toml`.
+   `DESIGN.md` with `rig.toml`.
