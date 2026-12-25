@@ -66,7 +66,7 @@ uv run trashdrop camcheck                     # 60 s verdict; webcam is found au
 uv run trashdrop capture --session 2026-09-23-home
 ```
 
-Run these from your own Terminal, not through an agent: the capture window needs
+Run these from your own Terminal: the capture window needs
 the keyboard, and macOS grants camera access per application.
 
 The window starts full-screen. The large cyan polygon is the measured pick area;
