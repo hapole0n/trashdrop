@@ -1,7 +1,7 @@
-# Working agreement for agents
+# Design notes
 
-Read this before changing anything. It is the shared contract for any coding
-agent in this repository; `CLAUDE.md` adds only Claude Code specifics.
+Read this before changing anything: the layout of the cell, the module layers and
+the invariants that each cost real debugging time.
 
 ## What this is
 
@@ -17,8 +17,7 @@ build a real dataset. Hardware is not connected yet.
 Spectacles** (`trashdrop/spectacles.py`, the Lens Studio project in
 `spectacles/spectacles/`); the sorting code stays and must keep working.
 Its state, the facts learned the hard way, and what is next are in
-[`docs/SPECTACLES.md`](docs/SPECTACLES.md) -- read it before touching any of
-that.
+[`SPECTACLES.md`](SPECTACLES.md): read it before touching any of that.
 
 ### Facts that shape every decision
 
@@ -30,7 +29,7 @@ that.
 | Success criterion the team set | **zero sorting errors**, not speed |
 | Bins | `plastic`, `paper`, `metal`, plus fallback `mixed` |
 | Compute on site | one MacBook, arms plugged into it |
-| Camera | **not decided** — possibly an Android phone as a webcam |
+| Camera | **not decided**: possibly an Android phone as a webcam |
 | Team | one person on macOS, everyone else on **Windows** |
 | Leader arm | at least one available, so teleop recording is possible |
 | Trash | partner team expects plastic bottles, paper cups, and empty cans; all plastic, paper, and metal waste is in scope |
@@ -41,7 +40,7 @@ Two bases 43 cm apart on opposite sides of a shared 20 x 15 cm pick zone.
 
 The single most important consequence: **both arms reach every point of the
 pick zone**, so an item is assigned to an arm by *material*, never by position,
-and there is no hand-off problem. What it costs instead is exclusivity — two
+and there is no hand-off problem. What it costs instead is exclusivity: two
 arms sharing one volume must never enter it at once, so execution is
 serialised, one arm at a time. Do not "optimise" that into concurrent motion
 without a real collision checker.
@@ -61,42 +60,42 @@ scene_builder.py  control.py                needs mujoco
 simulator.py  probe.py
 ```
 
-- `station.py` — all cell geometry as data: mounts, bins, pick zone, camera,
+- `station.py`: all cell geometry as data: mounts, bins, pick zone, camera,
   poses, payload limits. **Change numbers here, not in the modules that read
   them**, then run `uv run trashdrop probe`.
-- `geometry.py` — `Pose2D` frame transforms. The only place that knows how a
+- `geometry.py`: `Pose2D` frame transforms. The only place that knows how a
   rotated arm base maps to the shared table frame.
-- `planning.py` — assignment by material, low-confidence rerouting. No MuJoCo,
+- `planning.py`: assignment by material, low-confidence rerouting. No MuJoCo,
   no camera. A hardware executor consumes its output unchanged.
-- `control.py` — per-arm IK and `send()`. **`ArmController.send` is the
+- `control.py`: per-arm IK and `send()`. **`ArmController.send` is the
   hardware seam**: implementing it against `lerobot`'s `SO101Follower` is what
   makes the rest of the stack drive real arms.
-- `perception/` — two-stage: class-agnostic detector, then crop classifier.
+- `perception/`: two-stage: class-agnostic detector, then crop classifier.
   `photometric.py` cancels exposure drift before any background subtraction;
   without it a camera that re-exposes when an item arrives makes the whole
   frame read as foreground. `grasp.py` turns the detector's mask into where
   the jaw closes; see `docs/GRASPING.md`.
-- `dataset/` — capture on the rig, autolabel, review; plus indexers for the
+- `dataset/`: capture on the rig, autolabel, review; plus indexers for the
   public datasets.
-- `simulator.py` — the cell, stepping, grasp, scoring.
-- `servo.py`, `rig.py` — the real hardware: the arms' Feetech servo buses, and
+- `simulator.py`: the cell, stepping, grasp, scoring.
+- `servo.py`, `rig.py`: the real hardware: the arms' Feetech servo buses, and
   `rig.toml`, which names each arm's adapter and camera by serial number or USB
   id, never by port name or camera index.
-- `arm.py` — the only code that moves a real arm. Torque goes on only after
+- `arm.py`: the only code that moves a real arm. Torque goes on only after
   every goal register holds the present position (the servos power up with
   goal 0); moves are streamed minimum-jerk trajectories capped at `max_speed`;
   targets are clamped inside the EEPROM limits. Keep all three.
-- `kinematics.py`, `wrist.py` — the real arms' IK, in LeRobot's degrees, except
+- `kinematics.py`, `wrist.py`: the real arms' IK, in LeRobot's degrees, except
   that each arm's wrist roll has its own zero (LeRobot calibrates it as a full
   turn around wherever a hand held it). `rig roll` measures that offset into
   rig.toml; build a `Kinematics(wrist_roll_offset)` per arm, never one bare
   `Kinematics()` for a real arm, or the jaw closes along the item.
-- `cell.py`, `web/` — the real cell as one object (a thread reading the
+- `cell.py`, `web/`: the real cell as one object (a thread reading the
   camera, one action at a time on a worker thread, a stop that holds the
   arms from any thread) and a standard-library web page over it. The arms'
   buses are not safe to share between threads: only the worker touches
   them, and the page reads poses cached after each action.
-- `api.py` — the open intake API. Standard library only, on purpose: no team
+- `api.py`: the open intake API. Standard library only, on purpose: no team
   should install anything to talk to us, and it must not break on venue wifi.
   Collaboration is a judging criterion, so treat this as product surface, not
   scaffolding.
@@ -122,7 +121,7 @@ this list fails, fix the code, not the test.
 
 4. **Scoring is measured from physics.** `release()` drops the item from where
    the tool actually is and lets it fall. Never move an item to the bin
-   coordinates on release — that turns the score into a constant. Guarded by
+   coordinates on release: that turns the score into a constant. Guarded by
    `test_simulator.py`.
 
 5. **Dataset splits are by `object_id`, never by frame.** Frames in one burst
@@ -134,7 +133,7 @@ this list fails, fix the code, not the test.
 
 7. **Never require the camera's exposure to be locked.** It frequently cannot
    be: OpenCV on macOS goes through AVFoundation, which ignores the exposure
-   property on most cameras. Compensate instead — `perception/photometric.py`
+   property on most cameras. Compensate instead: `perception/photometric.py`
    fits the drift on the pixels that did not change. Guarded by
    `test_photometric.py`, which asserts that a naive difference floods and the
    compensated one does not.
@@ -149,10 +148,10 @@ this list fails, fix the code, not the test.
 9. **Anything uncertain goes to `mixed`.** Low classifier confidence, unknown
    category, too wide for the jaws, too heavy. The pitch promises the cell
    flags what it cannot handle instead of guessing; that promise lives in
-   `TwoArmDispatcher.dispatch` and `station.is_graspable` -- and, on the real
+   `TwoArmDispatcher.dispatch` and `station.is_graspable`: and, on the real
    arms, in `sorter.side_for`: below `MIN_CONFIDENCE` an item is left on the
-   table for a person, never sent to a side. The team runs it at 0 -- the
-   likelier side, always -- because an unsure item standing still stopped
+   table for a person, never sent to a side. The team runs it at 0: the
+   likelier side, always: because an unsure item standing still stopped
    the demo; training/evaluate.py says wrong sides stop from 0.7 up. Raise
    it (the page's slider, `pick --min-confidence`) for a zero-error run.
 
@@ -161,7 +160,7 @@ this list fails, fix the code, not the test.
 ```bash
 ./scripts/bootstrap_model.sh          # or: python scripts/bootstrap_model.py
 uv sync --extra simulation --group dev
-uv run trashdrop probe                # layout reachability -- run after ANY geometry edit
+uv run trashdrop probe                # layout reachability: run after ANY geometry edit
 uv run trashdrop sim                  # full sort, writes out/
 uv run trashdrop serve --mock         # intake API for other teams
 uv run trashdrop camcheck             # is this camera worth shooting through?
@@ -197,3 +196,33 @@ Run `uv run trashdrop probe` and `uv run python -m pytest tests/ -q`. For a
 change touching motion or geometry, also run `uv run trashdrop sim` and quote
 the actual `sorted correctly: N/3` line. The simulation is fast (about 7
 seconds); there is no excuse for reporting a motion change unverified.
+
+## Things that have already gone wrong here
+
+- **A degrees/radians mix-up** put the second arm beside the first instead of
+  facing it, and everything still compiled and ran. See invariant 1.
+- **Tuning the wrong camera.** On a MacBook the USB webcam was OpenCV index 0
+  and the built-in camera index 1. An afternoon of tuning ran with
+  `--camera 1`: settings went to the webcam over USB, frames came from the
+  laptop camera looking at the person at the keyboard. Every result was noise
+ : focus 140, then 250, "0.3 ms exposure at median 142", "233 px of drift"
+ : and each was debugged as if it were real. `--camera` now defaults to
+  `auto`, which zooms the webcam for a moment and takes the stream that zooms
+  with it; an explicit index that does not follow the webcam is refused.
+  **When camera results make no physical sense, check which camera the
+  frames come from before anything else**: `out/cameras/*.jpg` shows it.
+- **macOS runs its own auto-exposure** over UVC webcams while a stream is
+  open, rewriting manual exposure and gain within half a second. Focus and
+  white balance are left alone. So `camera.toml` fixes those two and leaves
+  exposure automatic on macOS. See docs/CAMERA.md.
+- **A self-fulfilling score.** An earlier implementation teleported each item
+  into its bin on release and then reported 5/5. If a metric cannot fail, it is
+  not a metric. See invariant 4.
+
+## Reporting results
+
+The colour detector in `perception/color.py` is told the answer by
+construction. When the simulation sorts 3/3, that is a result about *motion*,
+not about perception, and saying otherwise overstates what exists. The grasp is
+kinematic too, so nothing here predicts whether the real gripper holds a
+crushed can.

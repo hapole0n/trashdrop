@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
-  <img src="docs/assets/logo-light.png" alt="TrashDrop" width="400">
-</picture>
+**English** | [Polski](README.pl.md)
+
+<img src="docs/assets/banner.gif" alt="TrashDrop: a hand seen through Snap Spectacles and the robot arm that follows it" width="840">
 
 <br>
 <br>
@@ -11,8 +10,9 @@
 **Pinch the air, and a robot arm follows your hand.**
 
 Snap Spectacles teleoperation of a reBot B601-RS arm, and a two-arm SO-101 cell
-that sorts trash by material. Built at the Alien Bazaar 2026 hackathon.
+that sorts trash by material. Built at the Alien Bazaar 2026 hackathon in Warsaw, 4th place of 20 teams.
 
+[![CI](https://github.com/hapole0n/trashdrop/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/trashdrop/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-7F3E99?style=flat-square&logo=python&logoColor=white&labelColor=111111)
 ![uv](https://img.shields.io/badge/deps-uv-7F3E99?style=flat-square&labelColor=111111)
 ![Snap Spectacles](https://img.shields.io/badge/Snap%20Spectacles-2024-7F3E99?style=flat-square&logo=snapchat&logoColor=white&labelColor=111111)
@@ -21,8 +21,8 @@ that sorts trash by material. Built at the Alien Bazaar 2026 hackathon.
 ![SO-101](https://img.shields.io/badge/arms-2%C3%97%20SO--101-7F3E99?style=flat-square&labelColor=111111)
 ![MuJoCo](https://img.shields.io/badge/sim-MuJoCo-7F3E99?style=flat-square&labelColor=111111)
 
-[Gestures](#gestures) · [How it works](#how-it-works) · [Quick start](#quick-start) ·
-[The sorting cell](#the-sorting-cell) · [Documentation](#documentation)
+[See it move](#see-it-move) | [Gestures](#gestures) | [How it works](#how-it-works) | [Quick start](#quick-start) |
+[The sorting cell](#the-sorting-cell) | [Team](#team) | [Documentation](#documentation)
 
 </div>
 
@@ -39,6 +39,15 @@ in the glasses as a window that can be moved around. Turning a palm up brings up
 |---|---|
 | **Spectacles teleoperation**<br>*the current focus* | A Lens Studio Lens streams both hands to a Mac. The Mac turns gestures into motion of a central **reBot B601-RS** arm, which has six axes and a gripper and is driven by RobStride motors on a CAN bus. Inverse kinematics (IK) plans each step, and a speed limit and a load limit bound it. The same Lens drove the two SO-101 arms before the B601 arrived. |
 | **Sorting cell** | Two **SO-101** arms face each other across a shared pick zone. They sort waste into `plastic`, `paper` and `metal` bins, and anything unsure goes to `mixed`. The cell has an overhead camera, a material classifier, a MuJoCo model of the whole cell, and an open intake API for other teams' robots. |
+
+## See it move
+
+| Through the glasses | On the table |
+|:---:|:---:|
+| <img src="docs/assets/glasses.gif" alt="View from inside the glasses: the hand pinches, yellow marks show the pinch" width="400"> | <img src="docs/assets/arm.gif" alt="A team member in Spectacles moves his hands, two SO-101 arms and a gripper next to a box" width="400"> |
+
+Both clips were filmed at the event on 27 September 2026. The arms on the right are the two SO-101 arms;
+the same Lens later drove the bigger B601.
 
 ## Gestures
 
@@ -59,15 +68,15 @@ There is no calibration step. "Forward" is the direction you are looking in when
 
 ```mermaid
 flowchart LR
-    glasses["Snap Spectacles<br/>hand tracking · palm menu<br/>floating camera window"]
+    glasses["Snap Spectacles<br/>hand tracking, palm menu<br/>floating camera window"]
     webcam["Overhead webcam"]
-    subgraph mac["Mac · trashdrop web"]
-        bridge["Hand bridge<br/>jitter buffer · gestures"]
-        stream["Camera stream<br/>crop · JPEG · pacing"]
-        ctl["B601 control, 30 Hz<br/>IK · 20°/s · load limit · gravity"]
+    subgraph mac["Mac, trashdrop web"]
+        bridge["Hand bridge<br/>jitter buffer, gestures"]
+        stream["Camera stream<br/>crop, JPEG, pacing"]
+        ctl["B601 control, 30 Hz<br/>IK, 20°/s, load limit, gravity"]
         page["Web page, port 8000"]
     end
-    arm["reBot B601-RS<br/>7 RobStride motors · 48 V"]
+    arm["reBot B601-RS<br/>7 RobStride motors, 48 V"]
 
     glasses <-->|"hands and status<br/>WebSocket 8765"| bridge
     glasses <-->|"camera picture<br/>WebSocket 8766"| stream
@@ -97,7 +106,7 @@ The design choices below are what make the arm steerable by hand.
 - **One speed limit.** No joint moves faster than 20°/s. The whole step is scaled down
   together rather than clipped joint by joint, so the jaw keeps its path.
 - **A load limit.** Before each step, a gravity model predicts every joint's torque. Joints
-  J1–J3 stay under 9 N·m (the RS06 motor is rated for 11) and J4–J6 under 3.5 N·m. A move
+  J1 to J3 stay under 9 Nm (the RS06 motor is rated for 11) and J4 to J6 under 3.5 Nm. A move
   that would exceed the limit is refused. A sideways move slides along the limit instead of
   stopping.
 - **Gravity feed-forward.** Torque from the vendor's gravity model is added to each command,
@@ -111,7 +120,7 @@ The design choices below are what make the arm steerable by hand.
 
 - **The arm fell twice.** The first time, a feedback read timed out and the fault handler of
   that version disabled every motor. Faults now hold the arm instead. The second time, J2
-  carried 10–13 N·m for more than three minutes at 60 cm reach, and its overload protection
+  carried 10 to 13 Nm for more than three minutes at 60 cm reach, and its overload protection
   went limp. That fall is why the load limit exists.
 - **The arm leaned back instead of reaching forward.** At first the jaw's tilt followed the
   pitch of the hand. Tilt became a gesture of its own, and the IK now puts position first.
@@ -299,7 +308,7 @@ own crops.
 
 | Document | What is in it |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Architecture, module layers and the invariants that must not break. Start here before changing code. |
+| [docs/DESIGN.md](docs/DESIGN.md) | Architecture, module layers and the invariants that must not break. Start here before changing code. |
 | [docs/SPECTACLES.md](docs/SPECTACLES.md) | Glasses teleoperation in full: the numbers and where they came from, Lens Studio notes, the B601 commissioning log |
 | [spectacles/README.md](spectacles/README.md) | The operator's guide to the Lens and the gestures |
 | [docs/API.md](docs/API.md) | The open intake API. Give this to any team whose robot delivers trash to us. |
@@ -309,6 +318,18 @@ own crops.
 | [docs/APPROACH.md](docs/APPROACH.md) | Why the cell uses classic CV and IK rather than a learned policy, and where a policy would still help |
 | [docs/CALIBRATION.md](docs/CALIBRATION.md) | The real table, ArUco markers, and using a phone as the camera |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layout diagram, data flow, motion sequence, frames |
+
+## Team
+
+Oleh Kropyva (team lead), Dmytro Verheles, Ihor Paukov, Valerii Prykhodzhenko and Vlad Mitrofanov.
+Maksym Dvirnyi from the team Calm Angels helped at the event.
+
+The team worked on one MacBook, Dmytro's, because the arms were plugged into it. That is why every commit before
+December 2026 carries his name. This repository is a full copy of
+[dtecx/trashdrop](https://github.com/dtecx/trashdrop) with its history, kept here with his consent. The footage, the
+design notes and the changes after the event were added in this copy.
+
+No licence has been chosen for the code, so ask the team before you reuse it: `mail@kropyva.com`.
 
 ## Acknowledgements
 
@@ -326,5 +347,5 @@ own crops.
 <div align="center">
   <img src="docs/assets/fish.png" alt="" width="28">
   <br>
-  <sub>TrashDrop · Alien Bazaar 2026</sub>
+  <sub>TrashDrop, Alien Bazaar 2026</sub>
 </div>
