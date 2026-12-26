@@ -294,6 +294,10 @@ CAMERA = TopDownCamera(
 JOINTS: tuple[str, ...] = ("Rotation", "Pitch", "Elbow", "Wrist_Pitch", "Wrist_Roll", "Jaw")
 IK_JOINTS: tuple[str, ...] = JOINTS[:4]
 JAW_OPEN, JAW_CLOSED = 1.5, 0.05
+# How far the jaw opens on the way to an item: 49 mm between the fingertips on this
+# model. Fully open, the moving jaw stands out 106 mm to the side and, over the far
+# end of the pick zone, hits the other arm's stowed upper arm.
+JAW_APPROACH = 0.5
 # Grasp point expressed in the Fixed_Jaw body frame.
 TCP_LOCAL = (0.005, -0.085, 0.0)
 # Stow: the arm folded straight up over its own base. Every link stays within

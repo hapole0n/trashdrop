@@ -17,7 +17,7 @@ import numpy as np
 from ..station import SORT_CATEGORIES
 from .manifest import ManifestWriter, read_manifest
 from .shutter import AutoShutter, ShutterView
-from .zone import DEFAULT_CALIBRATION, DetectionZone, load_zone, save_zone
+from .zone import DEFAULT_CALIBRATION, load_zone, save_zone
 
 WINDOW = "trashdrop capture"
 CANVAS_WIDTH = 1280

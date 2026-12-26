@@ -39,8 +39,10 @@ from .station import (
     ARMS,
     BIN_TOLERANCE,
     CAMERA,
+    FIXED_JAW_CLEARANCE,
     GRASP_Z,
     HOME_POSE,
+    JAW_APPROACH,
     JAW_CLOSED,
     JAW_OPEN,
     JOINTS,
@@ -346,7 +348,13 @@ class SortingCell:
         # Pass through home so the Cartesian approach never sweeps sideways
         # across the pick zone and scatters the remaining items.
         self.goto_pose(arm_name, HOME_POSE, settle=300)
+        self.set_jaw(arm_name, JAW_APPROACH, duration=0.2)
         self.move_to(arm_name, x, y, SAFE_Z, yaw, duration=1.1)
+        # The tool centre point is the fixed finger's inner face. Aimed at the item's
+        # centre, that finger comes down on the item; it has to come down beside it.
+        aside = detection.width / 2 + FIXED_JAW_CLEARANCE
+        x, y = np.array([x, y]) - aside * self.arms[arm_name].closing_direction()
+        self.move_to(arm_name, x, y, SAFE_Z, yaw, duration=0.3)
         self.move_to(arm_name, x, y, GRASP_Z - GRASP_SAG_COMPENSATION, yaw, duration=0.7)
         self.set_jaw(arm_name, JAW_CLOSED)
 

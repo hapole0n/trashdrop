@@ -74,7 +74,7 @@ def _cmd_plan(_args: argparse.Namespace) -> int:
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
-    from .api import DEFAULT_PORT, SortingLog, mock_sorter, serve
+    from .api import SortingLog, mock_sorter, serve
 
     log = SortingLog(snapshot=args.out / "intake_log.json")
     sorter = mock_sorter(log) if args.mock else None
@@ -413,7 +413,6 @@ def _cmd_rig_touch(args: argparse.Namespace) -> int:
 
     import time
 
-    import numpy as np
 
     from .camera.markers import MARKER_SHEET_CM
     from .kinematics import Kinematics
@@ -1546,7 +1545,7 @@ def _cmd_camera_zone(args: argparse.Namespace) -> int:
     """Recalibrate the pick area without sweeping focus or changing controls."""
 
     from .dataset.capture import open_camera
-    from .dataset.zone import DEFAULT_CALIBRATION, DEFAULT_ZONE_CONFIG, calibrate_zone, save_zone, zone_size
+    from .dataset.zone import calibrate_zone, save_zone, zone_size
 
     source = _resolve_camera(args.camera, args.width, args.height)
     capture = open_camera(source, args.width, args.height)
