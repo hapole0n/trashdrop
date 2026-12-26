@@ -16,8 +16,7 @@ wskazującym i przesuwasz rękę, a chwytak ramienia przesuwa się razem z nią.
 ramionami SO-101, a potem większym, sześcioosiowym reBot B601-RS. Dwa małe ramiona potrafią też pracować bez człowieka:
 kamera znajduje odpady, klasyfikator rozpoznaje materiał, a ramiona je sortują, plastik i metal na lewo, papier na prawo.
 
-Zbudowaliśmy to w pięć osób na hackathon Alien Bazaar w Warszawie (25-27 września 2026) i zajęliśmy
-**4. miejsce na 20 zespołów**.
+Zbudowaliśmy to w pięć osób na hackathon Alien Bazaar w Warszawie (25-27 września 2026) i zajęliśmy **4. miejsce na 20 zespołów**.
 
 ## Widok z okularów
 
@@ -203,8 +202,7 @@ W Lens Studio naciśnij **Preview Lens**, na stronie **Enter Spectacles UI**, po
 
 </details>
 
-Polecenia dla dwóch prawdziwych ramion SO-101, kamer, klasyfikatora i zbioru zdjęć są
-w [docs/COMMANDS.md](docs/COMMANDS.md).
+Nasze polecenia dla ramion SO-101, kamer, klasyfikatora i zdjęć są w [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## Struktura
 
