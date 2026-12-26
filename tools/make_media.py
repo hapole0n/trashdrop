@@ -116,9 +116,12 @@ class Studio:
 
         w, h = 412, 330
         pw, ph = Screen.picture_size(w, h)
-        garden = klip(self.films / "humanoid_garden.mp4", 0.8, 3.6, FPS, pw, ph, cx=.5, cy=.43)
-        close = klip(self.films / "humanoid_close.mp4", 0, 3.6, FPS, pw, ph, ostrosc=.25)
+        # Only the seconds with the robots alone in the picture, played forwards and backwards.
+        garden = klip(self.films / "humanoid_garden.mp4", 1.1, 1.65, FPS, pw, ph, cx=.5, cy=.43)
+        close = klip(self.films / "humanoid_close.mp4", 1.5, 1.65, FPS, pw, ph, ostrosc=.25)
         n = min(len(garden), len(close))
+        garden, close = (shots[:n] + shots[n - 2 : 0 : -1] for shots in (garden, close))
+        n = len(garden)
         frames = []
         for i in range(n):
             s = Ostry(840, h + 16)
