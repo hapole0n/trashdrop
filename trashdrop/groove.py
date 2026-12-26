@@ -537,7 +537,6 @@ def main(argv: list[str] | None = None) -> int:
     parts = [Part(part.move, part.reps if args.reps is None else args.reps, part.speed * args.speed, part.size)
              for part in parts]
     bpm = bpm if args.bpm is None else args.bpm
-    moves = [part.move for part in parts]
     rig, poses = load_rig(), load_poses()
     neutral = {arm: dict(poses[arm]["neutral"]) for arm in ARMS}
     bodies, trims, heading = {}, {}, 0.0

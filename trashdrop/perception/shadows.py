@@ -49,7 +49,6 @@ def suppress_cast_shadows(live: np.ndarray, reference: np.ndarray,
                           foreground: np.ndarray) -> np.ndarray:
     """Return a mask without pixels that look like illumination-only changes."""
 
-    import cv2
 
     if live.shape != reference.shape or foreground.shape != live.shape[:2]:
         raise ValueError("Shadow suppression needs aligned images and mask")

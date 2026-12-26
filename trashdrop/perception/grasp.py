@@ -332,7 +332,6 @@ def _windows(low, high, seen, span: int, contact: int):
     invisible stretch of item -- clear plastic, say -- has an unknown width.
     """
 
-    count = len(low)
     pad = max(span - contact, 0)  # windows may hang this far past either end
     outside = np.zeros(pad, bool)
     low_p = np.concatenate([np.full(pad, np.inf), low, np.full(pad, np.inf)])
