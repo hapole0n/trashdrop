@@ -2,67 +2,74 @@
 
 **English** | [Polski](README.pl.md)
 
-<img src="docs/assets/banner.gif" alt="TrashDrop: a hand seen through Snap Spectacles and the robot arm that follows it" width="840">
-
-<br>
-<br>
-
-**Pinch the air, and a robot arm follows your hand.**
-
-Snap Spectacles teleoperation of a reBot B601-RS arm, and a two-arm SO-101 cell
-that sorts trash by material. Built at the Alien Bazaar 2026 hackathon in Warsaw, 4th place of 20 teams.
+<img src="docs/assets/banner.webp" alt="TrashDrop: a hand seen through Snap Spectacles, and the robot arms that follow it" width="840">
 
 [![CI](https://github.com/hapole0n/trashdrop/actions/workflows/ci.yml/badge.svg)](https://github.com/hapole0n/trashdrop/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-7F3E99?style=flat-square&logo=python&logoColor=white&labelColor=111111)
-![uv](https://img.shields.io/badge/deps-uv-7F3E99?style=flat-square&labelColor=111111)
 ![Snap Spectacles](https://img.shields.io/badge/Snap%20Spectacles-2024-7F3E99?style=flat-square&logo=snapchat&logoColor=white&labelColor=111111)
-![Lens Studio](https://img.shields.io/badge/Lens%20Studio-5.15.4-7F3E99?style=flat-square&labelColor=111111)
-![reBot B601-RS](https://img.shields.io/badge/arm-reBot%20B601--RS-7F3E99?style=flat-square&labelColor=111111)
-![SO-101](https://img.shields.io/badge/arms-2%C3%97%20SO--101-7F3E99?style=flat-square&labelColor=111111)
 ![MuJoCo](https://img.shields.io/badge/sim-MuJoCo-7F3E99?style=flat-square&labelColor=111111)
-
-[See it move](#see-it-move) | [Gestures](#gestures) | [How it works](#how-it-works) | [Quick start](#quick-start) |
-[The sorting cell](#the-sorting-cell) | [Team](#team) | [Documentation](#documentation)
 
 </div>
 
----
+**Pinch the air, and a robot arm follows your hand.** You wear Snap Spectacles, close thumb and index finger, and move
+the hand: the gripper of the arm moves with it. The same program drove two small SO-101 arms and then a bigger six-axis
+reBot B601-RS. The two small arms can also work without a person: a camera finds the trash, a classifier names the
+material, and the arms sort it, plastic and metal to the left, paper to the right.
 
-## What it is
+Five of us built it for the Alien Bazaar hackathon in Warsaw (25 to 27 September 2026) and took **4th place of 20 teams**.
 
-The operator wears Snap Spectacles, pinches thumb and index finger together in mid-air and
-moves the hand. The arm's jaw moves with it. Touching the thumb with one of the other fingers
-turns the jaw, tilts it, or opens and closes the gripper. The overhead camera's picture floats
-in the glasses as a window that can be moved around. Turning a palm up brings up a menu.
+## Through the glasses
 
-| | |
-|---|---|
-| **Spectacles teleoperation**<br>*the current focus* | A Lens Studio Lens streams both hands to a Mac. The Mac turns gestures into motion of a central **reBot B601-RS** arm, which has six axes and a gripper and is driven by RobStride motors on a CAN bus. Inverse kinematics (IK) plans each step, and a speed limit and a load limit bound it. The same Lens drove the two SO-101 arms before the B601 arrived. |
-| **Sorting cell** | Two **SO-101** arms face each other across a shared pick zone. They sort waste into `plastic`, `paper` and `metal` bins, and anything unsure goes to `mixed`. The cell has an overhead camera, a material classifier, a MuJoCo model of the whole cell, and an open intake API for other teams' robots. |
+<div align="center">
+<img src="docs/assets/glasses.webp" alt="View from inside the glasses: the hand pinches, and the arm in the floating camera picture moves" width="636">
+</div>
 
-## See it move
+This is what the person in the glasses sees. The bright rectangle on top is our overhead camera, shown in the glasses as
+a floating window, so the hand and the arm are in the same picture at the same moment. Yellow light between the fingers
+means a pinch. The label at the wrist says what the arm is doing: `FREE`, `DRAGGING`, or `BLOCKED` with the reason, for
+example the table or the other arm.
 
-| Through the glasses | On the table |
-|:---:|:---:|
-| <img src="docs/assets/glasses.gif" alt="View from inside the glasses: the hand pinches, yellow marks show the pinch" width="400"> | <img src="docs/assets/arm.gif" alt="A team member in Spectacles moves his hands, two SO-101 arms and a gripper next to a box" width="400"> |
+<div align="center">
+<img src="docs/assets/arms.webp" alt="A teammate in Spectacles, the gripper of an SO-101 next to a box, and both arms on the table" width="840">
+</div>
 
-Both clips were filmed at the event on 27 September 2026. The arms on the right are the two SO-101 arms;
-the same Lens later drove the bigger B601.
+The same day from the outside: a teammate in the glasses, the gripper next to a box, both SO-101 arms.
+
+<div align="center">
+<img src="docs/assets/build.webp" alt="The table with three arms and the glasses, the reBot B601, unpacking it, wiring its 48 V supply" width="840">
+</div>
+
+Our table: the reBot with its 48 V supply, two SO-101 arms, the glasses on the laptop, and the marker sheet that
+calibrates the camera. Below, the reBot comes out of its box and gets its power.
 
 ## Gestures
 
-Either hand can drive; whichever hand starts a gesture drives it. When you let go of any
-gesture, the arm holds where it is.
+Either hand can drive. When you let go, the arm holds where it is.
 
-| Gesture | What the arm does |
+| Gesture | What the reBot does |
 |---|---|
-| **Thumb + index** pinch, then move the hand | The jaw follows the hand in 3D, starting from wherever the jaw is when the pinch begins. Pinch again anywhere to go further. |
-| **Thumb + middle** touch, then move sideways | The jaw turns about the vertical without moving. Moving right turns it clockwise, seen from above; the rate is 5° per cm. |
-| **Thumb + ring** touch, then move sideways | The jaw tilts between level and pointing straight down. Right tilts it down, left tilts it up; the rate is 5° per cm. |
-| **Thumb + pinky** touch, then move sideways | The gripper moves: right closes it, left opens it, a tenth of its travel per cm. It stops as soon as you let go. |
-| **Palm up** | The menu opens. **B601** switches the arm on, **NEUTRAL** parks it and switches it off, **EXIT UI** closes the glasses UI. |
+| **Thumb + index**, then move the hand | The gripper follows in 3D from where it was when the pinch began. Pinch again anywhere to go further. |
+| **Thumb + middle**, then move sideways | The gripper turns about the vertical, 5° per cm |
+| **Thumb + ring**, then move sideways | The gripper tilts between level and straight down, 5° per cm |
+| **Thumb + pinky**, then move sideways | Right closes the gripper, left opens it, a tenth of its travel per cm |
+| **Palm up** | A menu opens: switch the arm on, park it, leave |
 
-There is no calibration step. "Forward" is the direction you are looking in when you pinch.
+There is no calibration step. "Forward" is the direction you look in when you pinch.
+
+## Results
+
+| What | Result | Where from |
+|---|---|---|
+| Hackathon | 4th of 20 teams | Alien Bazaar 2026 |
+| Simulated sorting, 30 random layouts | 90 of 90 items in the right bin | `tools/measure.py` |
+| Largest jump of the hand between two control steps | 5.3 cm without the playback buffer, 1.1 cm with it | `tools/measure.py` |
+| Price of the buffer | 80 ms behind the hand becomes 120 ms | `tools/measure.py` |
+| Material from a photo, 17 objects the model had not seen | 98 % correct per object, 74 % of the frames sorted with no wrong bin | our photos, September 2026 |
+| Automated tests | 485 | `pytest` |
+
+The rows from `tools/measure.py` are stored in [results.json](results.json). The classifier row is the
+team's evaluation from 24 September: the threshold was chosen on the same 17 objects, so new trash will do worse. The
+photos are not in the repository, therefore it was not repeated here.
 
 ## How it works
 
@@ -71,281 +78,180 @@ flowchart LR
     glasses["Snap Spectacles<br/>hand tracking, palm menu<br/>floating camera window"]
     webcam["Overhead webcam"]
     subgraph mac["Mac, trashdrop web"]
-        bridge["Hand bridge<br/>jitter buffer, gestures"]
-        stream["Camera stream<br/>crop, JPEG, pacing"]
-        ctl["B601 control, 30 Hz<br/>IK, 20°/s, load limit, gravity"]
+        bridge["Hand bridge<br/>playback buffer, gestures"]
+        stream["Camera stream"]
+        ctl["Arm control, 30 Hz<br/>IK, 20°/s, load limit, gravity"]
         page["Web page, port 8000"]
     end
     arm["reBot B601-RS<br/>7 RobStride motors, 48 V"]
 
-    glasses <-->|"hands and status<br/>WebSocket 8765"| bridge
-    glasses <-->|"camera picture<br/>WebSocket 8766"| stream
+    glasses <-->|"hands and status<br/>WebSocket over USB"| bridge
+    glasses <-->|"camera picture"| stream
     webcam --> stream
     stream --> page
     bridge --> ctl
     ctl -->|"CAN 1 Mbit/s"| arm
 ```
 
-Both sockets reach the glasses over their USB cable through `adb reverse`. The Lens itself is
-made of three scripts: `HandStream.ts` sends the hands, `SpectaclesUI.ts` draws the menu and
-the status, and `WebcamView.ts` shows the camera picture.
+- **Grab and let go.** The pinch takes hold of the gripper, which then moves as far as the hand has moved since. You can
+  let go, bring the hand back and pinch again, so only the reach of the arm limits you.
+- **Position before angle.** Inverse kinematics is damped least squares on the vendor's model. The angle of the gripper
+  uses only the freedom that the position leaves, so a hard angle never pulls the gripper off its path.
+- **Two limits.** No joint turns faster than 20° per second, and the whole step is scaled together, so the path stays
+  straight. A gravity model predicts the torque of every joint, and a step that would load joints 1 to 3 above 9 Nm is
+  refused or bent along the limit.
+- **A fault holds the arm.** A late CAN reply or a joint that lags stops the motion, but the motors stay on. Only parking
+  or a second Ctrl+C switches them off.
 
-The design choices below are what make the arm steerable by hand.
+### The part that made it smooth
 
-- **Clutch-relative mapping.** This works like a VR controller's grip button. The pinch grabs
-  the jaw, the jaw moves as far as the hand has moved since the pinch began, and letting go
-  leaves the arm where it is. You can grab again anywhere, so the limit is the arm's reach, not
-  yours.
-- **Smooth motion from bunched packets.** Hand frames reach the Mac in bunches, about three
-  every 100 ms. A jitter buffer plays them back evenly on the glasses' own clock.
-- **Position before orientation.** The IK is damped least squares, computed with
-  [pinocchio](https://github.com/stack-of-tasks/pinocchio) on the vendor's URDF. The jaw's
-  position always comes first. Its heading and tilt are pursued only with the freedom the
-  position leaves, so a hard-to-reach angle never pulls the jaw off course. If a joint would
-  cross its limit, it is frozen and the step is solved again without it.
-- **One speed limit.** No joint moves faster than 20°/s. The whole step is scaled down
-  together rather than clipped joint by joint, so the jaw keeps its path.
-- **A load limit.** Before each step, a gravity model predicts every joint's torque. Joints
-  J1 to J3 stay under 9 Nm (the RS06 motor is rated for 11) and J4 to J6 under 3.5 Nm. A move
-  that would exceed the limit is refused. A sideways move slides along the limit instead of
-  stopping.
-- **Gravity feed-forward.** Torque from the vendor's gravity model is added to each command,
-  faded in over one second.
-- **Faults hold the arm; they never let go.** If a CAN reply is late, or a joint falls 5°
-  behind its target, the arm holds where it is. Only parking or a second Ctrl+C switches the
-  motors off.
+The glasses send the hands 30 times a second, but the messages reached the Mac three at a time, every 100 ms. An arm
+that goes to the newest message jumps, waits, and jumps again. So the program keeps the last messages, reads the time
+that the glasses wrote into them, and plays them back about 100 ms late, interpolated between two neighbours. When the
+messages come on time, the delay shrinks to one frame by itself.
 
-<details>
-<summary><b>What went wrong on the real arm, and what changed</b></summary>
+<div align="center">
+<img src="docs/assets/bunches.png" alt="Chart: the newest message moves in steps, the played back hand follows a smooth curve" width="760">
+</div>
 
-- **The arm fell twice.** The first time, a feedback read timed out and the fault handler of
-  that version disabled every motor. Faults now hold the arm instead. The second time, J2
-  carried 10 to 13 Nm for more than three minutes at 60 cm reach, and its overload protection
-  went limp. That fall is why the load limit exists.
-- **The arm leaned back instead of reaching forward.** At first the jaw's tilt followed the
-  pitch of the hand. Tilt became a gesture of its own, and the IK now puts position first.
-- **Tuning ran on the wrong camera.** For an afternoon, camera settings went to the USB
-  webcam while the frames came from the laptop's built-in camera. `--camera auto` now zooms
-  the webcam for a moment and picks the stream that zooms with it.
-- **The simulation's score could not fail.** An early simulation teleported each item into
-  its bin and reported 5/5. Items are now released from where the jaw really is, and physics
-  decides where they land.
-
-</details>
-
-## Quick start
-
-Everything runs through [uv](https://docs.astral.sh/uv/). Dependencies live in the project's
-own `.venv`, and nothing is installed system-wide.
-
-### Drive the B601 from the glasses
-
-You need:
-
-- **Snap Spectacles (2024)** on a USB cable, with `adb` on the `PATH`. The Mac forwards ports
-  8765 and 8766 to the glasses with `adb reverse`.
-- **[Lens Studio 5.15.4](https://ar.snap.com/lens-studio)**, with the Lens project in
-  `spectacles/spectacles/` open.
-- **For the live arm:** Seeed's
-  [reBot SDK](https://github.com/Seeed-Projects/reBotArm_control_py), installed in its own
-  Python 3.11 environment with `motorbridge`, `pinocchio` and OpenCV. On macOS you also need
-  the MacCAN PCBUSB library for the CAN adapter. The default paths for both are in
-  `trashdrop/b601_motor.py`. To use other paths, set `TRASHDROP_B601_SDK` and
-  `TRASHDROP_B601_PCBUSB`.
-
-```bash
-uv sync --inexact --extra rig                 # numpy and OpenCV: camera, web page, glasses bridge
-uv run trashdrop web --b601 --dry-run --open  # glasses UI and video only; the arm never moves
-uv run trashdrop web --b601 --open            # live arm: restarts itself inside the SDK's environment
-```
-
-Then:
-
-1. In Lens Studio, press **Preview Lens** to send the Lens to the glasses.
-2. On the web page, press **Enter Spectacles UI**.
-3. In the glasses, turn a palm up and press **B601**. Pinch, then move your hand.
-
-> [!WARNING]
-> Stand next to the 48 V switch the first time. The arm has no collision detection and no
-> workspace fence, so only the operator keeps the jaw off the table. **NEUTRAL** drives the
-> arm slowly to its measured rest pose (`b601_park.toml`) and then switches the motors off.
-> The first Ctrl+C holds the arm; a second one switches the motors off, so support the arm
-> before pressing it.
-
-To drive the two SO-101 arms instead, run `uv run trashdrop web --open` and choose **MANUAL**
-in the palm menu. Each hand drives the arm on its side. A thumb and index pinch drags that
-arm's jaw, thumb and middle turn it, and thumb and pinky open or close it. The operator's
-guide is [spectacles/README.md](spectacles/README.md).
-
-### Simulation and tests
-
-```bash
-python scripts/bootstrap_model.py           # SO-ARM100 model from MuJoCo Menagerie, ~7 MB sparse checkout
-uv sync --extra simulation --group dev
-
-uv run trashdrop probe                      # is every bin and pick-zone corner reachable?
-uv run trashdrop sim                        # full two-arm sort, ~7 s, writes out/
-uv run python -m pytest tests/ -q           # the test suite
-uv run mjpython -m trashdrop sim --viewer   # live viewer; macOS needs mjpython, plain python fails
-```
+The chart feeds the same hand path to the real class `Hands` from [trashdrop/spectacles.py](trashdrop/spectacles.py),
+once read by the newest message, once played back. The path is computed, the bunching copies what we recorded.
 
 ## The sorting cell
 
-Two SO-101 arms face each other across a shared pick zone. The overhead camera finds each
-item and a classifier names its material. The arm on that side then picks the item up and
-drops it into `plastic`, `paper` or `metal`, and anything uncertain goes to `mixed`. Another
-team's robot delivers the trash through an [open intake API](docs/API.md). The team's
-success criterion is zero sorting errors, so "not sure" is always an allowed answer.
+<div align="center">
+<img src="docs/assets/cell.webp" alt="MuJoCo model of the cell: two arms take three items from the middle and drop them into bins" width="840">
+</div>
 
-```
-uv run trashdrop sim
-...
-cycle 0: 3 item(s) in the pick zone
-  paper    at (+0.062, -0.222) -> front -> bin paper
-    above bin, tcp error 2 mm
-cycle 1: 2 item(s) in the pick zone
-  plastic  at (+0.010, -0.274) -> back  -> bin plastic
-...
-sorted correctly: 3/3  (picks 3, misses 0)
-```
+A MuJoCo model of the cell, three times faster than real time. Left, the two arms; right, the overhead camera with the
+items it found. An item is released where the gripper really is, and physics decides where it lands. Then the score is
+read from its final position.
 
-The browser version shows the overhead stream with the zone, the item and the grasp drawn
-over it. It has a button for every step. Auto sort keeps taking whatever is tossed into the
-zone until you press STOP (or Esc on the page). The arms' speeds and the pick's settings can
-be changed there too:
+The simulation proves that the arms reach every bin, that only one arm at a time works in the shared zone, and that the
+score is read from physics. It does **not** prove grasping, because a caught item is attached to the gripper, and it does not
+prove recognition, because the simulated items are told apart by colour. On the real table a grasp
+counts only when the camera sees an empty zone afterwards.
+
+Other teams' robots could deliver trash through an [open HTTP interface](docs/API.md) that needs nothing but Python.
+
+## What went wrong and what we changed
+
+Taken from the commit messages of September 2026. The numbers are from the control logs of that day.
+
+| What we saw | Why | What we changed |
+|---|---|---|
+| The reBot fell on the table (27.09, 14:55) | One position read timed out, and the fault handler switched all seven motors off | A fault holds the arm, no reading waits for an answer |
+| It fell again 25 minutes later | Stretched 60 cm out, joint 2 held 10 to 13 Nm for 205 seconds, and its own protection let go. The motor is rated for 11 Nm | A load limit from the gravity model; motor temperatures are logged |
+| "It moves, but very crooked" | 77 % of the control steps while dragging ended in a refusal, only 14 % moved the arm | One small step towards the hand in every tick. On the same recording the arm moves in 96 % of them |
+| "It is somehow jerky" | Messages came three at a time | The playback buffer above |
+| The arm leaned back instead of reaching forward | A pinching hand points slightly up, and the tilt of the gripper copied it | Tilt got its own gesture, position comes first |
+| The gripper closed beside a cigarette pack | One pixel of the mask was 4 mm, and two ragged pixels looked like a bottle cap | The outline is found again at 1.4 mm per pixel before planning |
+| A squashed item was carried back still in the gripper | A nearly closed gripper was read as "nothing caught" | Always open at the drop place, then look at the zone with the camera |
+| A standing bottle slid instead of falling over | Below 11 to 16 cm a push moves it, and the fingers reach 9 cm | The push was removed the same day |
+| The first bottle landed between the arms | The sign of the turning joint was the other way round | Fixed, and the test checks the side on the model, not the sign |
+| An afternoon of camera settings did nothing | They went to the webcam while the picture came from the laptop | The program zooms the webcam for a moment and takes the stream that zooms |
+| The glasses lost the Mac | The Mac had moved to another Wi-Fi network | The socket goes over the USB cable |
+| The simulation scored 5 of 5, always | Items were moved into the bin by the program | They fall from where the gripper is |
+
+Found while preparing this version: I ran the simulated cell on 30 random layouts, and it missed 15
+grasps and left 4 of 90 items on the table. One fixed layout had always worked, so nobody saw it. The angle of an item was read
+from the picture with the wrong sign, the wrist turned with the shoulder instead of against it, the fixed finger came down
+on the item instead of beside it, and the fully open gripper hit the other arm. After the correction: 0 missed grasps,
+90 of 90 items in the right bin. The real arms use other code and were not affected.
+
+## Run it
+
+No hardware is needed for the simulation. Install [uv](https://docs.astral.sh/uv/), then:
 
 ```bash
-uv run trashdrop web                     # then open http://localhost:8000 (a phone too, with --host)
-uv run trashdrop web --demo              # no camera or arms: out/'s pictures and pretend arms
+git clone https://github.com/hapole0n/trashdrop && cd trashdrop
+uv sync --extra simulation --group dev
+uv run python scripts/bootstrap_model.py    # model of the SO-ARM100 from MuJoCo Menagerie, about 7 MB
+
+uv run trashdrop sim                        # two arms sort three items, writes a film to out/
+uv run python -m pytest tests/ -q           # the test suite
+uv run python tools/measure.py --only playout
 ```
+
+On a Linux machine without a screen put `MUJOCO_GL=egl` in front of the commands. The page of the cell runs without
+arms and camera only when `out/` holds saved pictures, see [docs/COMMANDS.md](docs/COMMANDS.md).
 
 <details>
-<summary><b>The real arms and cameras, from the terminal</b></summary>
+<summary><b>With the glasses and the real reBot</b></summary>
 
-`rig.toml` says which USB device is which.
+You need Snap Spectacles (2024) on a USB cable with `adb` on the `PATH`, [Lens Studio 5.15.4](https://ar.snap.com/lens-studio)
+with the project `spectacles/spectacles/` open, and for the live arm Seeed's
+[reBot SDK](https://github.com/Seeed-Projects/reBotArm_control_py) in its own Python 3.11 environment. On macOS the CAN
+adapter needs the MacCAN PCBUSB library. Set `TRASHDROP_B601_SDK` and `TRASHDROP_B601_PCBUSB` if they are not in the
+default places from `trashdrop/b601_motor.py`.
 
 ```bash
-uv sync --inexact --extra rig --extra arm
-uv run trashdrop rig identify            # move each joint of each arm by hand when asked
-uv run trashdrop rig check               # every arm and camera answering, a snapshot each
-uv run trashdrop rig touch left --tape   # the fixed fingertip on each taped corner it reaches
-uv run trashdrop camera tape             # click the same corners in the overhead picture
-uv run trashdrop rig roll left           # where the wrist roll's zero really is (jaw across, not along)
-uv run trashdrop pick --dry-run          # find an item, plan, hover over it; drop --dry-run to grasp
-uv run trashdrop pick                    # plastic and metal go left, paper right; unsure stays put
-uv run trashdrop arm status              # both arms, every joint in degrees; moves nothing
-uv run trashdrop arm save left rest      # pose the limp arm by hand, record it in poses.toml
-uv run trashdrop arm go left rest        # play it back slowly (max_speed in rig.toml)
-uv run trashdrop arm first --speed 12    # releases both for hand posing; Enter -> both together to organizers_first
-uv run trashdrop arm together crab_start # both arms to one pose, grippers clamping what they hold between them
-uv run trashdrop dance                   # crab rave with it: slow; --bpm 125 --rock 8 --sway 6 for the real thing
-uv run trashdrop arm jog left wrist_flex 10
-uv run trashdrop arm gripper left open   # or close, or a percent
-uv run trashdrop arm relax left          # limp again -- hold it if it is in the air
+uv sync --inexact --extra rig                 # camera, web page, glasses bridge
+uv run trashdrop web --b601 --dry-run --open  # glasses and video only, the arm never moves
+uv run trashdrop web --b601 --open            # live arm
 ```
+
+Press **Preview Lens** in Lens Studio, **Enter Spectacles UI** on the web page, turn a palm up and press **B601**.
+
+> [!WARNING]
+> Stand next to the 48 V switch the first time. The arm has no collision detection and no fence, only the operator keeps
+> it off the table. **NEUTRAL** drives it slowly to its rest pose and switches the motors off. The first Ctrl+C holds the
+> arm, the second one switches the motors off: support the arm before you press it.
 
 </details>
 
-<details>
-<summary><b>The material classifier and the dataset</b></summary>
+Commands for the two real SO-101 arms, the cameras, the classifier and the dataset are in
+[docs/COMMANDS.md](docs/COMMANDS.md).
 
-Sorting by material needs the classifier, installed once per machine. The model is 350 MB
-and is not in git; the training environment has CLIP's weights.
-
-```bash
-(cd training && uv run python export.py) # writes models/material/: CLIP as ONNX, and its head
-uv sync --inexact --extra classifier     # onnxruntime for the cell
-```
-
-Shooting dataset photos needs no MuJoCo:
-
-```bash
-uv sync --extra dataset
-uv run trashdrop capture --session 2026-09-20-kitchen --category plastic --object-id bottle_01
-uv run trashdrop autolabel --session 2026-09-20-kitchen
-uv run trashdrop review --session 2026-09-20-kitchen
-```
-
-Nothing heavy is installed by default. There is no ROS and no training stack, and `lerobot`
-is installed only if you ask for it with `uv sync --extra teleop`. Models are trained
-elsewhere, exported to ONNX, and loaded through `perception/classifier.py`.
-
-</details>
-
-### What the simulation proves, and what it does not
-
-The simulation proves reachability, transfers, the layout, the serialisation of two arms
-sharing one volume, and the scoring. Items are released from where the tool actually is, and
-physics decides where they land.
-
-It does **not** prove grasping. The grasp is kinematic, so nothing in the simulation predicts
-whether a real gripper holds a crushed can. It does not prove perception either:
-`perception/color.py` reads back the colour the simulator itself assigned, and it exists only
-to exercise the motion stack. Real numbers for both have to come from hardware and from our
-own crops.
-
-## Repository layout
+## Structure
 
 | Path | What is there |
 |---|---|
-| `trashdrop/b601.py` | Gestures to jaw motion for the B601: drag, turn, tilt, grip |
-| `trashdrop/b601_motor.py` | The B601 driver: IK, speed and load limits, gravity feed-forward, parking |
-| `trashdrop/b601_glasses.py` | Glasses-to-B601 bridge: control loop, telemetry, recordings in `out/spectacles/` |
-| `trashdrop/spectacles.py` | Hand WebSocket, jitter buffer, SO-101 pinch and joystick control, video pacing |
-| `trashdrop/web/` | The browser page; owns the glasses' sockets and the camera stream |
-| `spectacles/spectacles/` | Lens Studio 5.15.4 project: `HandStream.ts`, `SpectaclesUI.ts`, `WebcamView.ts` |
-| `trashdrop/station.py` | All cell geometry as data. Change the numbers here, then run `probe` |
-| `trashdrop/planning.py` | Assignment by material; anything uncertain goes to `mixed` |
-| `trashdrop/control.py` | Per-arm IK for the SO-101. `send()` is the hardware seam |
-| `trashdrop/perception/` | Class-agnostic detector and crop classifier; ArUco homography |
-| `trashdrop/dataset/` | Capture on the rig, autolabel, review; TACO and TrashNet indexers |
-| `trashdrop/simulator.py` | The MuJoCo cell: stepping, grasp, scoring |
-| `trashdrop/api.py` | Open intake API that other teams' robots call. Standard library only |
-| `training/` | Material classifier: CLIP embeddings, a head, export to ONNX |
-| `b601_park.toml` | The B601's measured rest pose and gripper travel |
+| `trashdrop/b601*.py` | reBot: gestures to motion, motor driver with the limits, bridge to the glasses |
+| `trashdrop/spectacles.py` | hand messages, playback buffer, control of the two SO-101 arms |
+| `spectacles/spectacles/` | the program in the glasses, Lens Studio project in TypeScript |
+| `trashdrop/web/` | the page of the cell, camera stream, automatic sorting |
+| `trashdrop/perception/`, `training/` | finding items, planning the grasp, classifier (CLIP and a small head, ONNX) |
+| `trashdrop/simulator.py`, `station.py` | the MuJoCo cell and all its dimensions |
+| `tools/` | measurements and the pictures of this page |
 
-## Documentation
+More to read: [design and invariants](docs/DESIGN.md), [the glasses in full](docs/SPECTACLES.md),
+[grasping](docs/GRASPING.md), [calibration](docs/CALIBRATION.md), [camera](docs/CAMERA.md), [dataset](docs/DATASET.md),
+[why no learned policy](docs/APPROACH.md), [layout and frames](docs/ARCHITECTURE.md).
 
-| Document | What is in it |
-|---|---|
-| [docs/DESIGN.md](docs/DESIGN.md) | Architecture, module layers and the invariants that must not break. Start here before changing code. |
-| [docs/SPECTACLES.md](docs/SPECTACLES.md) | Glasses teleoperation in full: the numbers and where they came from, Lens Studio notes, the B601 commissioning log |
-| [spectacles/README.md](spectacles/README.md) | The operator's guide to the Lens and the gestures |
-| [docs/API.md](docs/API.md) | The open intake API. Give this to any team whose robot delivers trash to us. |
-| [docs/DATASET.md](docs/DATASET.md) | How to shoot the dataset so that nobody draws a bounding box |
-| [docs/CAMERA.md](docs/CAMERA.md) | Locking focus and white balance in `camera.toml`, and why that needs sudo on macOS |
-| [docs/GRASPING.md](docs/GRASPING.md) | What the kinematic grasp proves and what it does not |
-| [docs/APPROACH.md](docs/APPROACH.md) | Why the cell uses classic CV and IK rather than a learned policy, and where a policy would still help |
-| [docs/CALIBRATION.md](docs/CALIBRATION.md) | The real table, ArUco markers, and using a phone as the camera |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layout diagram, data flow, motion sequence, frames |
+## Limitations
+
+- The control of the reBot was tried on one arm, on one afternoon, by us. How precisely it follows the hand was not measured on the table.
+- There is no collision detection. The load limit protects the motors, not the table and not the people.
+- The live arm was run only on macOS. CI checks the simulation and the logic on Linux, without any hardware.
+- Real sorting was tuned to one table and one camera. No success rate was recorded.
 
 ## Team
 
-Oleh Kropyva (team lead), Dmytro Verheles, Ihor Paukov, Valerii Prykhodzhenko and Vlad Mitrofanov.
-A friend from the team Calm Angels helped at the event.
+<div align="center">
+<img src="docs/assets/people.webp" alt="The team with the humanoid of another team, all teams with flags, the team at its table" width="840">
+</div>
 
-The team worked on one MacBook, Dmytro's, because the arms were plugged into it. That is why every commit before
-December 2026 carries his name. This repository is a full copy of
-[dtecx/trashdrop](https://github.com/dtecx/trashdrop) with its history, kept here with his consent. The footage, the
-design notes and the changes after the event were added in this copy.
+Oleh Kropyva (captain), Dmytro Verheles, Ihor Paukov, Valerii Prykhodzhenko, Vladyslav Mytrofanov. A friend from the
+team Calm Angels helped us at the event.
 
-No licence has been chosen for the code, so ask the team before you reuse it: `mail@kropyva.com`.
-
-## Acknowledgements
-
-- [Seeed Studio](https://wiki.seeedstudio.com/rebot_b601_rs_getting_started/) for the reBot
-  B601-RS, its [Python SDK](https://github.com/Seeed-Projects/reBotArm_control_py) and its
-  URDF.
-- [TheRobotStudio](https://github.com/TheRobotStudio/SO-ARM100) for the SO-101 arm, and
-  [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) for its model.
-- [pinocchio](https://github.com/stack-of-tasks/pinocchio) for the B601's kinematics and
-  gravity model, and [MuJoCo](https://mujoco.org) for the simulated cell.
-- Snap's Spectacles Interaction Kit and UI Kit, on which the Lens is built.
-
-<br>
+**Who did what.** Almost all commits are by Dmytro Verheles (`dtecx`): 120 of the 126 before this version. The other six
+are mine, from December 2026: documentation, films and CI. My part at the event was the Spectacles glasses, putting the
+arms together and tuning them. This repository is a copy of [dtecx/trashdrop](https://github.com/dtecx/trashdrop) with
+its history, and Dmytro agreed to it.
 
 <div align="center">
-  <img src="docs/assets/fish.png" alt="" width="28">
-  <br>
-  <sub>TrashDrop, Alien Bazaar 2026</sub>
+<img src="docs/assets/humanoid.webp" alt="Two humanoid robots of others at the event: one in the garden, a white one indoors" width="840">
+<br>
+<sub>Not ours: the humanoid of another team in the garden (27 September) and a white one of X-kom (26 September).</sub>
 </div>
+
+## Licence and thanks
+
+No licence has been chosen for the code, so ask the team before you reuse it: `mail@kropyva.com`. Photos and films: the
+team, all rights reserved. The fonts in `tools/style/fonts` are under the SIL Open Font License.
+
+Thanks to [Seeed Studio](https://wiki.seeedstudio.com/rebot_b601_rs_getting_started/) for the reBot and its SDK,
+[TheRobotStudio](https://github.com/TheRobotStudio/SO-ARM100) for the SO-101,
+[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) for its model,
+[pinocchio](https://github.com/stack-of-tasks/pinocchio) for the kinematics, and Snap for the Interaction Kit.
