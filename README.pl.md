@@ -155,11 +155,12 @@ Lista pochodzi z opisów commitów z września 2026, a liczby z zapisów sterowa
 | Okulary straciły połączenie z komputerem | Mac przeszedł do innej sieci Wi-Fi | Połączenie idzie przez kabel USB |
 | Symulacja zawsze dawała wynik 5 z 5 | Program sam przenosił przedmioty do pojemnika | Przedmioty spadają z miejsca, w którym jest chwytak |
 
-Znalezione przy przygotowaniu tej wersji: uruchomiłem symulację na 30 losowych układach i ramiona 15 razy chybiły,
-a 4 z 90 przedmiotów zostały na stole. Jeden stały układ zawsze działał, więc nikt tego nie zauważył. Kąt przedmiotu był
+Znalezione przy przygotowaniu tej wersji: uruchomiłem symulację na 30 losowych układach i ramiona 15 razy chybiły, a 4 z
+90 przedmiotów zostały na stole. Jeden stały układ zawsze działał, więc nikt tego nie zauważył. Kąt przedmiotu był
 odczytywany z obrazu z odwrotnym znakiem, nadgarstek obracał się razem z ramieniem zamiast przeciwnie, stały palec
-opuszczał się na przedmiot zamiast obok niego, a całkiem otwarty chwytak zahaczał o drugie ramię. Po poprawce chybień jest 0,
-a we właściwym pojemniku ląduje 90 z 90 przedmiotów. Prawdziwe ramiona używają innego kodu i ten błąd ich nie dotyczył.
+opuszczał się na przedmiot zamiast obok niego, a całkiem otwarty chwytak zahaczał o drugie ramię. Po poprawce chybień
+jest 0, a we właściwym pojemniku ląduje 90 z 90 przedmiotów. Prawdziwe ramiona używają innego kodu i ten błąd ich nie
+dotyczył.
 
 ## Uruchomienie
 

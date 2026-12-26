@@ -153,11 +153,11 @@ Taken from the commit messages of September 2026. The numbers are from the contr
 | The glasses lost the Mac | The Mac had moved to another Wi-Fi network | The socket goes over the USB cable |
 | The simulation scored 5 of 5, always | Items were moved into the bin by the program | They fall from where the gripper is |
 
-Found while preparing this version: I ran the simulated cell on 30 random layouts, and it missed 15
-grasps and left 4 of 90 items on the table. One fixed layout had always worked, so nobody saw it. The angle of an item was read
-from the picture with the wrong sign, the wrist turned with the shoulder instead of against it, the fixed finger came down
-on the item instead of beside it, and the fully open gripper hit the other arm. After the correction: 0 missed grasps,
-90 of 90 items in the right bin. The real arms use other code and were not affected.
+Found while preparing this version: I ran the simulated cell on 30 random layouts, and it missed 15 grasps and left 4 of
+90 items on the table. One fixed layout had always worked, so nobody saw it. The angle of an item was read from the
+picture with the wrong sign, the wrist turned with the shoulder instead of against it, the fixed finger came down on the
+item instead of beside it, and the fully open gripper hit the other arm. After the correction: 0 missed grasps, 90 of 90
+items in the right bin. The real arms use other code and were not affected.
 
 ## Run it
 
