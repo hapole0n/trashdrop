@@ -63,8 +63,10 @@ class ColorDetector:
                 # Anything outside the pick zone is a bin, not an item.
                 if not PICK_ZONE.contains(x, y, margin=0.005):
                     continue
-                # Close the jaws across the short side.
-                yaw = np.deg2rad(angle if w < h else angle + 90.0)
+                # Close the jaws across the short side. OpenCV's angle grows clockwise on
+                # the picture, whose rows run down while the table's y runs up; the jaws
+                # close along yaw - 90 degrees (ArmController.solve_ik).
+                yaw = np.deg2rad(90.0 - (angle if w < h else angle + 90.0))
                 short_px, long_px = (w, h) if w < h else (h, w)
                 scale = metres_per_pixel or 0.0
                 found.append(

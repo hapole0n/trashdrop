@@ -28,7 +28,18 @@ IK_DAMPING = 0.12
 IK_MAX_STEP = 0.1
 # Weight on the keep-the-jaws-vertical objective relative to position error.
 IK_ORIENTATION_WEIGHT = 0.25
-WRIST_ROLL_LIMIT = 2.7
+# A wrist within a quarter turn of straight keeps the fixed finger on the side of
+# the item that faces the arm, so the tool never has to reach past the item. The
+# ten degrees on top stop it from changing sides in the middle of a descent.
+WRIST_ROLL_LIMIT = np.deg2rad(100.0)
+
+
+def _nearest_half_turn(angle: float, now: float) -> float:
+    """``angle`` or the one half a turn away: within WRIST_ROLL_LIMIT, and nearer to ``now`` if both are."""
+
+    angle = wrap_angle(angle)
+    options = [a for a in (angle - np.pi, angle, angle + np.pi) if abs(a) <= WRIST_ROLL_LIMIT]
+    return float(min(options, key=lambda a: abs(a - now)))
 
 
 class ArmController:
@@ -81,6 +92,13 @@ class ArmController:
         rot = d.xmat[self.jaw_body].reshape(3, 3)
         return d.xpos[self.jaw_body] + rot @ self.tcp_local
 
+    def closing_direction(self, data=None) -> np.ndarray:
+        """Unit vector on the table, shared frame: from the fixed finger towards the moving one."""
+
+        d = self.data if data is None else data
+        x, y, _ = -d.xmat[self.jaw_body].reshape(3, 3)[:, 0]
+        return np.array([x, y]) / np.hypot(x, y)
+
     def joint_positions(self) -> dict[str, float]:
         return {j: float(self.data.qpos[self.qadr[j]]) for j in JOINTS}
 
@@ -94,7 +112,9 @@ class ArmController:
     ) -> tuple[dict[str, float], float]:
         """Solve for a shared-frame target; return joint targets and residual.
 
-        ``yaw`` is the desired grasp heading in the shared frame.
+        ``yaw`` is the desired grasp heading in the shared frame: the jaws
+        close along ``yaw - 90 degrees``. A jaw holds an item the same way
+        after half a turn, so the wrist takes the smaller of the two angles.
         """
 
         mj = self._mj
@@ -106,10 +126,10 @@ class ArmController:
         # the wrist has to add on top of it. Both are base-relative quantities,
         # so both are computed in the arm's own frame.
         local_x, local_y = self.mount.pose.to_local(float(target[0]), float(target[1]))
-        base_yaw = np.arctan2(-local_x, -local_y)
+        base_yaw = np.arctan2(local_x, -local_y)
         local_yaw = self.mount.pose.yaw_to_local(yaw)
-        ik.qpos[self.qadr["Wrist_Roll"]] = float(
-            np.clip(wrap_angle(local_yaw - base_yaw), -WRIST_ROLL_LIMIT, WRIST_ROLL_LIMIT)
+        ik.qpos[self.qadr["Wrist_Roll"]] = _nearest_half_turn(
+            local_yaw - base_yaw, float(self.data.qpos[self.qadr["Wrist_Roll"]])
         )
 
         jacp = np.zeros((3, self.model.nv))
