@@ -62,10 +62,10 @@ There is no calibration step. "Forward" is the direction you look in when you pi
 |---|---|---|
 | Hackathon | 4th of 20 teams | Alien Bazaar 2026 |
 | Simulated sorting, 30 random layouts | 90 of 90 items in the right bin | `tools/measure.py` |
-| Largest jump of the hand between two control steps | 5.3 cm without the playback buffer, 1.1 cm with it | `tools/measure.py` |
+| Largest jump of the hand between two control steps, 50 times a second | 5.3 cm without the playback buffer, 1.1 cm with it | `tools/measure.py` |
 | Price of the buffer | 80 ms behind the hand becomes 120 ms | `tools/measure.py` |
 | Material from a photo, 17 objects the model had not seen | 98 % correct per object, 74 % of the frames sorted with no wrong bin | our photos, September 2026 |
-| Automated tests | 485 | `pytest` |
+| Automated tests | 486 | `pytest` |
 
 The rows from `tools/measure.py` are stored in [results.json](results.json). The classifier row is the
 team's evaluation from 24 September: the threshold was chosen on the same 17 objects, so new trash will do worse. The
@@ -136,7 +136,8 @@ Other teams' robots could deliver trash through an [open HTTP interface](docs/AP
 
 ## What went wrong and what we changed
 
-Taken from the commit messages of September 2026. The numbers are from the control logs of that day.
+Taken from the commit messages of September 2026. The numbers of the reBot rows come from its control logs of
+27 September, the others from the commit messages.
 
 | What we saw | Why | What we changed |
 |---|---|---|
@@ -155,9 +156,11 @@ Taken from the commit messages of September 2026. The numbers are from the contr
 
 Found while preparing this version: I ran the simulated cell on 30 random layouts, and it missed 15 grasps and left 4 of
 90 items on the table. One fixed layout had always worked, so nobody saw it. The angle of an item was read from the
-picture with the wrong sign, the wrist turned with the shoulder instead of against it, the fixed finger came down on the
-item instead of beside it, and the fully open gripper hit the other arm. After the correction: 0 missed grasps, 90 of 90
-items in the right bin. The real arms use other code and were not affected.
+picture with the wrong sign, the wrist turned with the shoulder instead of against it, and the fully open gripper hit the
+other arm. The fixed finger also came down on the item instead of beside it. I corrected that for the geometry, not for the
+score: with only this error left in, two layouts that had failed before (10 and 22) were sorted without a miss. After all
+four corrections: 0 missed grasps, 90 of 90 items in the right bin. Both runs are in [results.json](results.json). The
+real arms use other code and were not affected.
 
 ## Run it
 
@@ -167,14 +170,14 @@ No hardware is needed for the simulation. Install [uv](https://docs.astral.sh/uv
 git clone https://github.com/hapole0n/trashdrop && cd trashdrop
 uv sync --extra simulation --group dev
 uv run python scripts/bootstrap_model.py    # model of the SO-ARM100 from MuJoCo Menagerie, about 7 MB
-
 uv run trashdrop sim                        # two arms sort three items, writes a film to out/
 uv run python -m pytest tests/ -q           # the test suite
 uv run python tools/measure.py --only playout
 ```
 
-On a Linux machine without a screen put `MUJOCO_GL=egl` in front of the commands. The page of the cell runs without
-arms and camera only when `out/` holds saved pictures, see [docs/COMMANDS.md](docs/COMMANDS.md).
+On a Linux machine without a screen put `MUJOCO_GL=egl` in front of the commands. Without a graphics card the film took
+about 4 minutes of processor time and over 2 GB of memory, `uv run trashdrop sim --no-video` is the quick way. The page of
+the cell runs without arms and camera only when `out/` holds saved pictures, see [docs/COMMANDS.md](docs/COMMANDS.md).
 
 <details>
 <summary><b>With the glasses and the real reBot</b></summary>
@@ -221,7 +224,7 @@ More to read: [design and invariants](docs/DESIGN.md), [the glasses in full](doc
 
 ## Limitations
 
-- The control of the reBot was tried on one arm, on one afternoon, by us. How precisely it follows the hand was not measured on the table.
+- The control of the reBot was tried on one arm, on one afternoon, by us. How precisely it follows the hand was not measured.
 - There is no collision detection. The load limit protects the motors, not the table and not the people.
 - The live arm was run only on macOS. CI checks the simulation and the logic on Linux, without any hardware.
 - Real sorting was tuned to one table and one camera. No success rate was recorded.
@@ -242,8 +245,7 @@ its history, and Dmytro agreed to it.
 
 <div align="center">
 <img src="docs/assets/humanoid.webp" alt="Two humanoid robots of others at the event: one in the garden, a white one indoors" width="840">
-<br>
-<sub>Not ours: the humanoid of another team in the garden (27 September) and a white one of X-kom (26 September).</sub>
+<br><sub>Not ours: the humanoid of another team in the garden (27 September) and a white one of X-kom (26 September).</sub>
 </div>
 
 ## Licence and thanks

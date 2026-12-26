@@ -62,10 +62,10 @@ Kalibracji nie ma. „Do przodu” to kierunek, w którym patrzysz w chwili zł�
 |---|---|---|
 | Hackathon | 4. miejsce na 20 zespołów | Alien Bazaar 2026 |
 | Sortowanie w symulacji, 30 losowych układów | 90 z 90 przedmiotów we właściwym pojemniku | `tools/measure.py` |
-| Największy skok ręki między dwoma krokami sterowania | 5,3 cm bez bufora odtwarzania, 1,1 cm z buforem | `tools/measure.py` |
+| Największy skok ręki między dwoma krokami sterowania, 50 razy na sekundę | 5,3 cm bez bufora odtwarzania, 1,1 cm z buforem | `tools/measure.py` |
 | Koszt bufora | opóźnienie względem ręki rośnie z 80 do 120 ms | `tools/measure.py` |
 | Materiał ze zdjęcia, 17 przedmiotów, których model nie widział | 98 % przedmiotów rozpoznanych, 74 % klatek posortowanych bez żadnej pomyłki | nasze zdjęcia, wrzesień 2026 |
-| Testy automatyczne | 485 | `pytest` |
+| Testy automatyczne | 486 | `pytest` |
 
 Wiersze z `tools/measure.py` są zapisane w pliku [results.json](results.json). Wiersz o klasyfikatorze to ocena
 zespołu z 24 września: próg dobrano na tych samych 17 przedmiotach, więc z nowymi odpadami będzie gorzej. Zdjęć nie ma
@@ -137,7 +137,8 @@ poza Pythonem.
 
 ## Co poszło nie tak i co zmieniliśmy
 
-Lista pochodzi z opisów commitów z września 2026, a liczby z zapisów sterowania z tamtego dnia.
+Lista pochodzi z opisów commitów z września 2026. Liczby w wierszach o ramieniu reBot pochodzą z jego zapisów sterowania
+z 27 września, pozostałe z opisów commitów.
 
 | Co zobaczyliśmy | Dlaczego | Co zmieniliśmy |
 |---|---|---|
@@ -156,10 +157,11 @@ Lista pochodzi z opisów commitów z września 2026, a liczby z zapisów sterowa
 
 Znalezione przy przygotowaniu tej wersji: uruchomiłem symulację na 30 losowych układach i ramiona 15 razy chybiły, a 4 z
 90 przedmiotów zostały na stole. Jeden stały układ zawsze działał, więc nikt tego nie zauważył. Kąt przedmiotu był
-odczytywany z obrazu z odwrotnym znakiem, nadgarstek obracał się razem z ramieniem zamiast przeciwnie, stały palec
-opuszczał się na przedmiot zamiast obok niego, a całkiem otwarty chwytak zahaczał o drugie ramię. Po poprawce chybień
-jest 0, a we właściwym pojemniku ląduje 90 z 90 przedmiotów. Prawdziwe ramiona używają innego kodu i ten błąd ich nie
-dotyczył.
+odczytywany z obrazu z odwrotnym znakiem, nadgarstek obracał się razem z ramieniem zamiast przeciwnie, a całkiem otwarty
+chwytak zahaczał o drugie ramię. Stały palec opuszczał się też na przedmiot zamiast obok niego. To poprawiłem ze względu
+na geometrię, nie na wynik: gdy został tylko ten błąd, dwa układy, które wcześniej się nie udawały (10 i 22), ramiona
+posortowały bez chybienia. Po wszystkich czterech poprawkach chybień jest 0, a we właściwym pojemniku ląduje 90 z 90
+przedmiotów. Oba przebiegi są w [results.json](results.json). Prawdziwe ramiona używają innego kodu i te błędy ich nie dotyczyły.
 
 ## Uruchomienie
 
@@ -169,14 +171,14 @@ Symulacja nie wymaga sprzętu. Zainstaluj [uv](https://docs.astral.sh/uv/), a po
 git clone https://github.com/hapole0n/trashdrop && cd trashdrop
 uv sync --extra simulation --group dev
 uv run python scripts/bootstrap_model.py    # model SO-ARM100 z MuJoCo Menagerie, około 7 MB
-
 uv run trashdrop sim                        # dwa ramiona sortują trzy przedmioty, film trafia do out/
 uv run python -m pytest tests/ -q           # testy
 uv run python tools/measure.py --only playout
 ```
 
-Na Linuksie bez ekranu poprzedź polecenia zmienną `MUJOCO_GL=egl`. Strona stanowiska działa bez ramion i kamery tylko
-wtedy, gdy w `out/` są zapisane zdjęcia, opis jest w [docs/COMMANDS.md](docs/COMMANDS.md).
+Na Linuksie bez ekranu poprzedź polecenia zmienną `MUJOCO_GL=egl`. Bez karty graficznej film zajął około 4 minut czasu
+procesora i ponad 2 GB pamięci, szybciej działa `uv run trashdrop sim --no-video`. Strona stanowiska działa bez
+ramion i kamery tylko wtedy, gdy w `out/` są zapisane zdjęcia, opis jest w [docs/COMMANDS.md](docs/COMMANDS.md).
 
 <details>
 <summary><b>Z okularami i prawdziwym ramieniem reBot</b></summary>
@@ -222,8 +224,7 @@ Dalsza lektura, po angielsku: [konstrukcja i niezmienniki](docs/DESIGN.md), [oku
 
 ## Ograniczenia
 
-- Sterowanie ramieniem reBot sprawdziliśmy sami, na jednym ramieniu, w jedno popołudnie. Dokładności, z jaką podąża za
-  ręką, nie zmierzono na stole.
+- Sterowanie ramieniem reBot sprawdziliśmy sami, na jednym ramieniu, w jedno popołudnie. Dokładności ruchu nie zmierzono.
 - Kolizje nie są wykrywane. Limit obciążenia chroni silniki, a nie stół i ludzi.
 - Prawdziwe ramię działało tylko z macOS. CI sprawdza symulację i logikę na Linuksie, bez sprzętu.
 - Sortowanie było dostrojone do jednego stołu i jednej kamery. Skuteczności nie zapisano.
@@ -244,8 +245,7 @@ razem z historią, a Dmytro się na nią zgodził.
 
 <div align="center">
 <img src="docs/assets/humanoid.webp" alt="Dwa cudze roboty humanoidalne na wydarzeniu: jeden w ogrodzie, biały w środku" width="840">
-<br>
-<sub>Nie nasze: humanoid innego zespołu w ogrodzie (27 września) i biały robot X-kom (26 września).</sub>
+<br><sub>Nie nasze: humanoid innego zespołu w ogrodzie (27 września) i biały robot X-kom (26 września).</sub>
 </div>
 
 ## Licencja i podziękowania
