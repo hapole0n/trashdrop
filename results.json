@@ -29,5 +29,105 @@
       "max": 2.1
     },
     "failures": []
+  },
+  "sorting_before_the_correction": {
+    "code": "the commit before 'fix: in the simulation the jaw closes across the item, beside it, and clear of the other arm'",
+    "seed": 2026,
+    "layouts": 30,
+    "layouts_fully_sorted": 24,
+    "items": 90,
+    "items_in_the_right_bin": 86,
+    "picks": 86,
+    "missed_grasps": 15,
+    "tcp_error_above_bin_mm": {
+      "median": 2.0,
+      "max": 2.8
+    },
+    "failures": [
+      {
+        "layout": 10,
+        "misplaced": [
+          {
+            "item_id": "item_paper",
+            "category": "paper",
+            "expected_bin": [
+              -0.2,
+              -0.12
+            ],
+            "ended_at": [
+              0.071,
+              -0.269,
+              0.018
+            ]
+          },
+          {
+            "item_id": "item_metal",
+            "category": "metal",
+            "expected_bin": [
+              0.2,
+              -0.31
+            ],
+            "ended_at": [
+              -0.061,
+              -0.219,
+              0.018
+            ]
+          }
+        ],
+        "missed": 5
+      },
+      {
+        "layout": 17,
+        "misplaced": [],
+        "missed": 1
+      },
+      {
+        "layout": 21,
+        "misplaced": [],
+        "missed": 3
+      },
+      {
+        "layout": 22,
+        "misplaced": [
+          {
+            "item_id": "item_plastic",
+            "category": "plastic",
+            "expected_bin": [
+              -0.2,
+              -0.31
+            ],
+            "ended_at": [
+              -0.016,
+              -0.212,
+              0.018
+            ]
+          },
+          {
+            "item_id": "item_paper",
+            "category": "paper",
+            "expected_bin": [
+              -0.2,
+              -0.12
+            ],
+            "ended_at": [
+              -0.064,
+              -0.258,
+              0.018
+            ]
+          }
+        ],
+        "missed": 2
+      },
+      {
+        "layout": 25,
+        "misplaced": [],
+        "missed": 3
+      },
+      {
+        "layout": 29,
+        "misplaced": [],
+        "missed": 1
+      }
+    ]
   }
 }

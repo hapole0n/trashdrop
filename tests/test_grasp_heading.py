@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 
@@ -14,11 +16,14 @@ except ImportError:  # the planning tests run without the simulator
 
 from trashdrop.station import (
     ARMS,
+    FIXED_JAW_CLEARANCE,
     GRASP_Z,
     HOME_POSE,
     IK_JOINTS,
     JAW_APPROACH,
+    JAW_CLOSED,
     JAW_OPEN,
+    OBJECT_HALF_SIZE,
     PICK_ZONE,
     find_arm_model,
 )
@@ -73,6 +78,31 @@ class GraspHeadingTests(unittest.TestCase):
             # The box is long along its own x axis, so the jaw closes along yaw - 90 degrees.
             off = (math.degrees(found.yaw) - degrees + 90) % 180 - 90
             self.assertLess(abs(off), 3, f"item at {degrees} degrees")
+
+    def test_the_fixed_finger_comes_down_beside_the_item(self) -> None:
+        from trashdrop.planning import ArmAssignment, DetectedItem
+        from trashdrop.scene_builder import SceneObject
+        from trashdrop.simulator import SortingCell
+
+        class AboutToClose(Exception):
+            pass
+
+        move_jaw = SortingCell.set_jaw
+
+        def stop_before_closing(cell, arm_name: str, value: float, duration: float = 0.35) -> None:
+            if value == JAW_CLOSED:
+                raise AboutToClose
+            move_jaw(cell, arm_name, value, duration)
+
+        width = 2 * 0.6 * OBJECT_HALF_SIZE  # the short side of the simulated box
+        for name, x, y, yaw in (("front", 0.03, -0.24, 40.0), ("back", -0.03, -0.18, -60.0)):
+            cell = SortingCell((SceneObject("one", "metal", x, y, yaw),), record=False)
+            arm = cell.arms[name]
+            item = DetectedItem("one", "metal", x, y, math.radians(yaw))
+            with patch.object(SortingCell, "set_jaw", stop_before_closing), self.assertRaises(AboutToClose):
+                cell.execute(ArmAssignment(name, item, "metal", "metal", 0.0, 0.0, True), SimpleNamespace(width=width))
+            beside = float((np.array([x, y]) - arm.tcp()[:2]) @ arm.closing_direction())
+            self.assertAlmostEqual(beside, width / 2 + FIXED_JAW_CLEARANCE, delta=0.004, msg=name)
 
     def test_the_approaching_jaw_clears_the_stowed_arm(self) -> None:
         def touches_the_other_arm(jaw: float) -> bool:

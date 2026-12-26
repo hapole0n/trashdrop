@@ -43,11 +43,16 @@ class MeasureTests(unittest.TestCase):
         self.assertEqual(stored, measure.playout())
 
     def test_the_stored_sorting_numbers_add_up(self) -> None:
-        stored = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))["sorting"]
-        lost = sum(len(f["misplaced"]) for f in stored["failures"])
-        self.assertEqual(stored["items"], 3 * stored["layouts"])
-        self.assertEqual(stored["items_in_the_right_bin"], stored["items"] - lost)
-        self.assertEqual(stored["layouts_fully_sorted"], stored["layouts"] - len(stored["failures"]))
+        results = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))
+        for name in ("sorting", "sorting_before_the_correction"):
+            stored = results[name]
+            with self.subTest(name):
+                self.assertEqual(stored["seed"], measure.SEED)
+                self.assertEqual(stored["items"], 3 * stored["layouts"])
+                lost = sum(len(f["misplaced"]) for f in stored["failures"])
+                self.assertEqual(stored["items_in_the_right_bin"], stored["items"] - lost)
+                self.assertEqual(stored["layouts_fully_sorted"], stored["layouts"] - len(stored["failures"]))
+                self.assertEqual(stored["missed_grasps"], sum(f["missed"] for f in stored["failures"]))
 
 
 if __name__ == "__main__":
