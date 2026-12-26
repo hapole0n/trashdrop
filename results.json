@@ -1,0 +1,33 @@
+{
+  "playout": {
+    "messages_in_a_bunch": 3,
+    "true_hand": {
+      "p95_acceleration_cm_s2": 182,
+      "largest_step_cm": 1.07
+    },
+    "newest_message": {
+      "p95_acceleration_cm_s2": 10771,
+      "largest_step_cm": 5.3,
+      "delay_ms": 80
+    },
+    "playout": {
+      "p95_acceleration_cm_s2": 570,
+      "largest_step_cm": 1.12,
+      "delay_ms": 120
+    }
+  },
+  "sorting": {
+    "seed": 2026,
+    "layouts": 30,
+    "layouts_fully_sorted": 30,
+    "items": 90,
+    "items_in_the_right_bin": 90,
+    "picks": 90,
+    "missed_grasps": 0,
+    "tcp_error_above_bin_mm": {
+      "median": 2.0,
+      "max": 2.1
+    },
+    "failures": []
+  }
+}
